@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BELOKIRI® Official Website
 
-## Getting Started
+> **Melawan Seperlunya, Jualan Selamanya.**  
+> Independent Dark Streetwear E-Commerce, Journal & Creative Community Platform.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript, Server Components)
+- **Styling:** Tailwind CSS v4 + BELOKIRI® Dark Streetwear Design System (`#080808` / `#FFFFFF` / `#C92828`)
+- **Icons:** `lucide-react`
+- **Validation:** `zod`
+- **Backend & Database:** Supabase (PostgreSQL, Auth, Storage, Row Level Security)
+- **Hosting:** Vercel + GitHub
+
+---
+
+## Project Structure
+
+```text
+├── src/
+│   ├── app/                  # App Router pages, layouts, API route handlers
+│   ├── components/           # UI primitives, auth forms, layout & domain components
+│   ├── config/               # Environment & site constants
+│   ├── lib/
+│   │   ├── supabase/         # Browser, Server SSR, Admin service-role & session helpers
+│   │   ├── utils/            # Formatting & safe redirect utilities
+│   │   └── validations/      # Zod schemas
+│   ├── services/             # Server-side business logic & auth guards
+│   ├── types/                # PostgreSQL & domain TypeScript interfaces
+│   └── proxy.ts              # Next.js 16 request proxy (session refresh & route guards)
+├── supabase/
+│   ├── migrations/           # Ordered SQL migrations (25 tables, RLS, RPC, storage)
+│   └── seed.sql              # Non-sensitive baseline categories & site_settings
+├── docs/
+│   └── DEPLOYMENT.md         # Supabase, GitHub & Vercel setup instructions
+├── .env.example
+└── .gitignore
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env.local` and fill in your **development** Supabase project credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+3. **Apply Supabase database migrations & seed:**
+   Run all SQL files in `supabase/migrations/` in numeric order (`0001` through `0007`), followed by `supabase/seed.sql` via Supabase CLI (`supabase db push`) or the Supabase SQL Editor.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **Assign initial `SUPER_ADMIN` role:**
+   Register your admin user via `/account/register`, then insert their `user_id` into `public.admin_roles` with role `'SUPER_ADMIN'` from the Supabase SQL Editor.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. **Run development server:**
+   ```bash
+   npm run dev
+   ```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Verification Commands
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```

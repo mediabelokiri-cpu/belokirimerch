@@ -1,26 +1,90 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Official BELOKIRI® Palette (60% Black / 30% White / 10% Red) */
+  --belokiri-black: #080808;
+  --belokiri-surface: #121212;
+  --belokiri-surface-elevated: #1a1a1a;
+  --belokiri-border: #2a2a2a;
+  --belokiri-border-strong: #525252;
+  --belokiri-white: #ffffff;
+  --belokiri-muted: #a3a3a3;
+  --belokiri-red: #c92828;
+  --belokiri-red-hover: #a81f1f;
+  --belokiri-error-text: #ff6b6b;
+  --belokiri-success: #22c55e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--belokiri-black);
+  --color-surface: var(--belokiri-surface);
+  --color-surface-elevated: var(--belokiri-surface-elevated);
+  --color-border: var(--belokiri-border);
+  --color-border-strong: var(--belokiri-border-strong);
+  --color-foreground: var(--belokiri-white);
+  --color-muted: var(--belokiri-muted);
+  --color-brand-red: var(--belokiri-red);
+  --color-brand-red-hover: var(--belokiri-red-hover);
+
+  --font-display: var(--font-bebas-neue), "Bebas Neue", Impact, sans-serif;
+  --font-heading: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--belokiri-black);
+  color: var(--belokiri-white);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* High-contrast accessible focus indicator */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--belokiri-white);
+  outline-offset: 2px;
+}
+
+/* Accessible form controls & prevent iOS zoom */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+}
+
+/* Non-intrusive validation after user interaction */
+:is(input, select, textarea):user-invalid {
+  border-color: var(--belokiri-red);
+}
+
+:is(input, select, textarea):user-valid {
+  border-color: var(--belokiri-border-strong);
+}
+
+/* Screen-reader only utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Forced Colors / Windows High Contrast fallback */
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .belokiri-border-forced {
+    border: 1px solid CanvasText;
+  }
 }
