@@ -1,17 +1,67 @@
 import type { Metadata } from "next";
-import { ModuleShell } from "@/components/layout/ModuleShell";
+import {
+  TrackingLookupForm,
+  type TrackingActionState,
+} from "@/components/checkout/TrackingLookupForm";
+import { Badge } from "@/components/ui/Badge";
+import { trackingLookupSchema } from "@/lib/validations/commerce";
+import { lookupGuestOrderTracking } from "@/services/order.service";
 
 export const metadata: Metadata = {
   title: "Order Tracking",
-  description: "Track your BELOKIRI® order status and shipment.",
+  description: "Track your BELOKIRI® order and shipment status securely.",
 };
 
-export default function TrackingShellPage() {
+async function trackOrderAction(
+  _prevState: TrackingActionState,
+  formData: FormData
+): Promise<TrackingActionState> {
+  "use server";
+
+  const parsed = trackingLookupSchema.safeParse({
+    orderNumber: formData.get("orderNumber"),
+    contact: formData.get("contact"),
+  });
+
+  if (!parsed.success) {
+    return {
+      error:
+        parsed.error.issues[0]?.message ??
+        "Enter both your Order Number and WhatsApp/Email.",
+    };
+  }
+
+  const details = await lookupGuestOrderTracking(
+    parsed.data.orderNumber,
+    parsed.data.contact
+  );
+
+  if (!details) {
+    return {
+      error:
+        "No matching order found. Verify your Order Number and the WhatsApp number or email used at checkout.",
+    };
+  }
+
+  return { details };
+}
+
+export default function TrackingPage() {
   return (
-    <ModuleShell
-      phase="PHASE 3 // COMMERCE"
-      title="ORDER TRACKING"
-      description="Secure guest order lookup and shipment resi tracking are scheduled for Phase 3 — Commerce."
-    />
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <div className="mb-8 border-b border-[#2A2A2A] pb-6">
+        <Badge variant="red" className="mb-3">
+          GUEST &amp; CUSTOMER TRACKING
+        </Badge>
+        <h1 className="font-display text-5xl sm:text-6xl tracking-[0.05em] uppercase text-white">
+          ORDER TRACKING
+        </h1>
+        <p className="mt-2 text-sm text-[#A3A3A3]">
+          Enter your Order Number together with the WhatsApp number or email used during checkout.
+        </p>
+      </div>
+
+      <TrackingLookupForm action={trackOrderAction} />
+    </div>
   );
 }

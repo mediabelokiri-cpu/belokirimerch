@@ -276,7 +276,7 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
         .eq("status", "active")
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(4),
+        .limit(8),
       supabase
         .from("collections")
         .select("*")
@@ -356,6 +356,34 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
       }
     );
 
+    // Rank Best Sellers from completed/paid order_items when available
+    const featuredCandidates = (bestSellersRes.data ?? []) as RawProductJoin[];
+    const salesScore = new Map<string, number>();
+    const { data: paidOrderItems } = await supabase
+      .from("order_items")
+      .select("product_id, quantity, orders!inner(status)")
+      .in("orders.status", ["paid", "processing", "shipped", "completed"])
+      .limit(200);
+
+    for (const row of paidOrderItems ?? []) {
+      const pid = (row as { product_id?: string | null; quantity?: number }).product_id;
+      const qty = Number((row as { quantity?: number }).quantity ?? 0);
+      if (pid) {
+        salesScore.set(pid, (salesScore.get(pid) ?? 0) + qty);
+      }
+    }
+
+    const bestSellers = featuredCandidates
+      .slice()
+      .sort((a, b) => {
+        const diff = (salesScore.get(b.id) ?? 0) - (salesScore.get(a.id) ?? 0);
+        if (diff !== 0) return diff;
+        if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      })
+      .slice(0, 4)
+      .map(mapProductToCard);
+
     return {
       hero: {
         headline: heroRaw?.headline || DEFAULT_HERO.headline,
@@ -390,9 +418,7 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
         mapProductToCard
       ),
       collectionShowcase,
-      bestSellers: ((bestSellersRes.data ?? []) as RawProductJoin[]).map(
-        mapProductToCard
-      ),
+      bestSellers,
       journalPreview,
       communitySpotlight: (communityRes.data ?? []) as CommunitySubmission[],
     };

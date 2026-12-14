@@ -3,18 +3,20 @@ import { StoreFooter } from "@/components/layout/StoreFooter";
 import { StoreHeader, StoreHeaderFallback } from "@/components/layout/StoreHeader";
 import { BRAND } from "@/config/site";
 import { getCurrentAuthContext } from "@/services/auth.service";
+import { getCartSnapshot } from "@/services/cart.service";
 import { getBrandSettings } from "@/services/public-storefront.service";
 
 async function StoreChromeHeader() {
-  const [brand, auth] = await Promise.all([
+  const [brand, auth, cart] = await Promise.all([
     getBrandSettings(),
     getCurrentAuthContext(),
+    getCartSnapshot(),
   ]);
 
   return (
     <StoreHeader
       brand={brand}
-      cartCount={0}
+      cartCount={cart.itemCount}
       isAuthenticated={Boolean(auth)}
     />
   );
