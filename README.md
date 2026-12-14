@@ -7,8 +7,8 @@
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, TypeScript, Server Components)
-- **Styling:** Tailwind CSS v4 + BELOKIRI® Dark Streetwear Design System (`#080808` / `#FFFFFF` / `#C92828`)
+- **Framework:** Next.js 16 (App Router, TypeScript, Server Components, Turbopack, Cache Components)
+- **Styling:** Tailwind CSS v4 + BELOKIRI® Dark Streetwear Design System (`#080808` Black / `#FFFFFF` White / `#C92828` Red)
 - **Icons:** `lucide-react`
 - **Validation:** `zod`
 - **Backend & Database:** Supabase (PostgreSQL, Auth, Storage, Row Level Security)
@@ -16,28 +16,14 @@
 
 ---
 
-## Project Structure
+## Implemented Modules (Phases 1–6)
 
-```text
-├── src/
-│   ├── app/                  # App Router pages, layouts, API route handlers
-│   ├── components/           # UI primitives, auth forms, layout & domain components
-│   ├── config/               # Environment & site constants
-│   ├── lib/
-│   │   ├── supabase/         # Browser, Server SSR, Admin service-role & session helpers
-│   │   ├── utils/            # Formatting & safe redirect utilities
-│   │   └── validations/      # Zod schemas
-│   ├── services/             # Server-side business logic & auth guards
-│   ├── types/                # PostgreSQL & domain TypeScript interfaces
-│   └── proxy.ts              # Next.js 16 request proxy (session refresh & route guards)
-├── supabase/
-│   ├── migrations/           # Ordered SQL migrations (25 tables, RLS, RPC, storage)
-│   └── seed.sql              # Non-sensitive baseline categories & site_settings
-├── docs/
-│   └── DEPLOYMENT.md         # Supabase, GitHub & Vercel setup instructions
-├── .env.example
-└── .gitignore
-```
+- **Foundation (`Phase 1`):** Next.js 16 + Supabase SSR/Admin + `src/proxy.ts` + 25-table PostgreSQL migrations (`0001`–`0008`) + RBAC + Auth (`/account/login`, `/account/register`, `/account/reset-password`).
+- **Public Storefront (`Phase 2`):** Sticky header, mobile `<dialog>` drawer, search modal, 10-section Homepage, `/about`, `/policies/[slug]`, and footer.
+- **Commerce (`Phase 3`):** `/shop` filters/sort/pagination, `/collections`, `/product/[slug]` variant matrix + WhatsApp Order, persistent `/cart`, guest `/checkout` + promo codes + zone shipping, `/order/[order_number]` + manual proof upload, `/api/webhooks/payment` (Midtrans/Xendit ready), `/tracking`, and customer account (`/account/profile`, `/account/orders`, `/account/wishlist`).
+- **Admin Dashboard (`Phase 4`):** `/admin` overview KPIs, `/admin/products` CRUD + image upload + variant stock logs, `/admin/taxonomy`, `/admin/orders` + manual payment verification + shipping/resi, `/admin/customers`, `/admin/settings`, `/admin/users` (`SUPER_ADMIN`), `/admin/logs`.
+- **Creative Platform (`Phase 5`):** `/journal` & `/journal/[slug]`, `/lookbook` & `/lookbook/[slug]`, `/community` spotlight + moderated submission form, and `/admin/content/*` CMS & moderation.
+- **SEO & Production (`Phase 6`):** Dynamic `/sitemap.xml`, `/robots.txt`, Open Graph defaults, rate limiting, security audit, and documentation.
 
 ---
 
@@ -49,27 +35,26 @@
    ```
 
 2. **Configure environment variables:**
-   Copy `.env.example` to `.env.local` and fill in your **development** Supabase project credentials:
-   ```bash
-   cp .env.example .env.local
-   ```
+   Copy `.env.example` to `.env.local` and configure your Supabase project credentials, `NEXT_PUBLIC_SITE_URL`, and `WHATSAPP_NUMBER`.
 
 3. **Apply Supabase database migrations & seed:**
-   Run all SQL files in `supabase/migrations/` in numeric order (`0001` through `0007`), followed by `supabase/seed.sql` via Supabase CLI (`supabase db push`) or the Supabase SQL Editor.
+   Execute `supabase/migrations/0001` through `0008` in order, followed by `supabase/seed.sql` via the Supabase SQL Editor.
 
-4. **Assign initial `SUPER_ADMIN` role:**
-   Register your admin user via `/account/register`, then insert their `user_id` into `public.admin_roles` with role `'SUPER_ADMIN'` from the Supabase SQL Editor.
-
-5. **Run development server:**
+4. **Run development server:**
    ```bash
    npm run dev
    ```
 
 ---
 
-## Verification Commands
+## Verification & Docs
+
+- Architecture: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- Testing Matrix: [`docs/TESTING.md`](./docs/TESTING.md)
+- Deployment Guide: [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)
 
 ```bash
+npx next typegen
 npx tsc --noEmit
 npm run lint
 npm run build

@@ -33,6 +33,19 @@ export const metadata: Metadata = {
   },
   description:
     "BELOKIRI® Official Website — Independent Dark Streetwear E-Commerce, Journal & Creative Community Platform.",
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    title: `${BRAND.name} — ${BRAND.tagline}`,
+    description:
+      "Independent Dark Streetwear E-Commerce, Journal & Creative Community Platform.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} — ${BRAND.tagline}`,
+    description:
+      "Independent Dark Streetwear E-Commerce, Journal & Creative Community Platform.",
+  },
 };
 
 export default function RootLayout({

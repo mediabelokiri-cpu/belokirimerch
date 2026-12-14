@@ -4,6 +4,7 @@ import {
   type TrackingActionState,
 } from "@/components/checkout/TrackingLookupForm";
 import { Badge } from "@/components/ui/Badge";
+import { checkRateLimit } from "@/lib/utils/rate-limit";
 import { trackingLookupSchema } from "@/lib/validations/commerce";
 import { lookupGuestOrderTracking } from "@/services/order.service";
 
@@ -28,6 +29,17 @@ async function trackOrderAction(
       error:
         parsed.error.issues[0]?.message ??
         "Enter both your Order Number and WhatsApp/Email.",
+    };
+  }
+
+  const rl = checkRateLimit(
+    `tracking:${parsed.data.orderNumber.toUpperCase()}`,
+    12,
+    60_000
+  );
+  if (!rl.allowed) {
+    return {
+      error: `Too many lookup attempts. Please try again in ${rl.retryAfterSec}s.`,
     };
   }
 

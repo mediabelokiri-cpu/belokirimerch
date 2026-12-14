@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { checkRateLimit } from "@/lib/utils/rate-limit";
 import {
   adminArticleSchema,
   adminLookbookSchema,
@@ -80,6 +81,17 @@ export async function submitCommunityWorkAction(
     return {
       error: "Please fix the highlighted submission fields.",
       fieldErrors,
+    };
+  }
+
+  const rl = checkRateLimit(
+    `community:${parsed.data.contactInfo.toLowerCase()}`,
+    5,
+    300_000
+  );
+  if (!rl.allowed) {
+    return {
+      error: `Submission limit reached. Please retry in ${rl.retryAfterSec}s.`,
     };
   }
 

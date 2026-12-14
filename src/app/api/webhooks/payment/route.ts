@@ -1,8 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyPaymentWebhook } from "@/lib/payments";
+import { checkRateLimit } from "@/lib/utils/rate-limit";
 import { applyVerifiedPaymentWebhook } from "@/services/order.service";
 
 export async function POST(request: NextRequest) {
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const rl = checkRateLimit(`webhook:${clientIp}`, 60, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;
