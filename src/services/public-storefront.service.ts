@@ -287,10 +287,10 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
         .maybeSingle(),
       supabase
         .from("articles")
-        .select("id, title, slug, excerpt, cover_image_url, published_at, category_id, article_categories(name)")
-        .eq("status", "published")
+        .select("id, title, slug, excerpt, cover_image_url, published_at, scheduled_at, status, category_id, article_categories(name)")
+        .in("status", ["published", "scheduled"])
         .order("published_at", { ascending: false })
-        .limit(3),
+        .limit(6),
       supabase
         .from("community_submissions")
         .select("*")
@@ -339,8 +339,19 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
       };
     }
 
-    const journalPreview: JournalPreviewItem[] = (articlesRes.data ?? []).map(
-      (row) => {
+    const nowMs = Date.now();
+    const journalPreview: JournalPreviewItem[] = (articlesRes.data ?? [])
+      .filter((row) => {
+        const art = row as unknown as Article;
+        if (art.status === "published") return true;
+        return Boolean(
+          art.status === "scheduled" &&
+            art.scheduled_at &&
+            new Date(art.scheduled_at).getTime() <= nowMs
+        );
+      })
+      .slice(0, 3)
+      .map((row) => {
         const art = row as unknown as Article & {
           article_categories?: Pick<ArticleCategory, "name"> | null;
         };
@@ -350,11 +361,10 @@ export async function getPublicHomepageData(): Promise<PublicHomepageData> {
           slug: art.slug,
           excerpt: art.excerpt,
           cover_image_url: art.cover_image_url,
-          published_at: art.published_at,
+          published_at: art.published_at ?? art.scheduled_at ?? art.created_at,
           category_name: art.article_categories?.name ?? null,
         };
-      }
-    );
+      });
 
     // Rank Best Sellers from completed/paid order_items when available
     const featuredCandidates = (bestSellersRes.data ?? []) as RawProductJoin[];

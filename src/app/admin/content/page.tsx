@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { requireAdminRole } from "@/services/auth.service";
 
@@ -20,41 +21,74 @@ export default async function AdminContentHubPage() {
           CONTENT CMS
         </h1>
         <p className="mt-2 text-sm text-[#A3A3A3]">
-          Full Journal CRUD, Lookbook Campaign Builder, and Community Submission Moderation
-          are scheduled in Phase 5 — Creative Platform.
+          Manage BELOKIRI® Journal publications, Lookbook campaigns, and Community
+          submissions.
         </p>
       </div>
 
       <div className="grid gap-5 md:grid-cols-3">
-        <div className="border border-[#2A2A2A] bg-[#121212] p-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
-            PHASE 5 // JOURNAL-001
-          </p>
-          <h2 className="mt-2 font-display text-2xl uppercase">JOURNAL ARTICLES</h2>
-          <p className="mt-2 text-xs text-[#A3A3A3]">
-            Draft, schedule, and publish articles across all 7 BELOKIRI® categories.
-          </p>
-        </div>
+        <Link
+          href="/admin/content/journal"
+          className="group border border-[#2A2A2A] bg-[#121212] p-6 flex flex-col justify-between gap-6 hover:border-white transition-colors"
+        >
+          <div>
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
+              JOURNAL-001
+            </p>
+            <h2 className="mt-2 font-display text-3xl uppercase text-white group-hover:text-[#C92828]">
+              JOURNAL ARTICLES
+            </h2>
+            <p className="mt-2 text-xs text-[#A3A3A3]">
+              Draft, schedule, and publish articles across 7 editorial categories.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white">
+            <span>MANAGE JOURNAL</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </Link>
 
-        <div className="border border-[#2A2A2A] bg-[#121212] p-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
-            PHASE 5 // LOOKBOOK-001
-          </p>
-          <h2 className="mt-2 font-display text-2xl uppercase">LOOKBOOKS</h2>
-          <p className="mt-2 text-xs text-[#A3A3A3]">
-            Create visual campaign galleries linked to collections and products.
-          </p>
-        </div>
+        <Link
+          href="/admin/content/lookbooks"
+          className="group border border-[#2A2A2A] bg-[#121212] p-6 flex flex-col justify-between gap-6 hover:border-white transition-colors"
+        >
+          <div>
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
+              LOOKBOOK-001
+            </p>
+            <h2 className="mt-2 font-display text-3xl uppercase text-white group-hover:text-[#C92828]">
+              LOOKBOOKS
+            </h2>
+            <p className="mt-2 text-xs text-[#A3A3A3]">
+              Create campaign galleries linked to collections and featured products.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white">
+            <span>MANAGE LOOKBOOKS</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </Link>
 
-        <div className="border border-[#2A2A2A] bg-[#121212] p-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
-            PHASE 5 // COMMUNITY-001
-          </p>
-          <h2 className="mt-2 font-display text-2xl uppercase">COMMUNITY MODERATION</h2>
-          <p className="mt-2 text-xs text-[#A3A3A3]">
-            Review, approve, spotlight, or reject community artwork submissions.
-          </p>
-        </div>
+        <Link
+          href="/admin/content/community"
+          className="group border border-[#2A2A2A] bg-[#121212] p-6 flex flex-col justify-between gap-6 hover:border-white transition-colors"
+        >
+          <div>
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#C92828]">
+              COMMUNITY-001
+            </p>
+            <h2 className="mt-2 font-display text-3xl uppercase text-white group-hover:text-[#C92828]">
+              MODERATION
+            </h2>
+            <p className="mt-2 text-xs text-[#A3A3A3]">
+              Review artwork submissions, approve/reject, and select Spotlight works.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white">
+            <span>MODERATE SUBMISSIONS</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </Link>
       </div>
 
       {ctx.role === "SUPER_ADMIN" ? (
@@ -63,7 +97,7 @@ export default async function AdminContentHubPage() {
             href="/admin/settings"
             className="inline-flex min-h-[44px] items-center border border-white/40 px-5 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white hover:border-white"
           >
-            EDIT HOMEPAGE CAMPAIGN &amp; HERO SETTINGS
+            EDIT HOMEPAGE HERO &amp; CAMPAIGN SETTINGS
           </Link>
         </div>
       ) : null}
